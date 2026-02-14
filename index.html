@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vinyl Player</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background: #bb3820;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            opacity: 0;
+            animation: fadeIn 1.5s ease-in forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        .container {
+            text-align: center;
+            padding: 2rem;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .record-player-wrapper {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 3rem;
+            filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.15));
+        }
+
+        .record-player {
+            width: 100%;
+            max-width: 500px;
+            height: auto;
+            display: block;
+        }
+
+        .vinyl-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 62%;
+            height: 62%;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .vinyl-overlay.spinning {
+            animation: spin 3s linear infinite;
+        }
+
+        @keyframes spin {
+            from {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        .song-info {
+            margin-bottom: 2rem;
+            color: #ffffff;
+        }
+
+        .song-title {
+            font-size: 1.5rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+        }
+
+        .artist-name {
+            font-size: 1rem;
+            opacity: 0.7;
+            font-style: italic;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .play-pause-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+            background: rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .play-pause-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .play-pause-btn:active {
+            transform: scale(0.95);
+        }
+
+        .play-icon, .pause-icon {
+            width: 0;
+            height: 0;
+            border-style: solid;
+        }
+
+        .play-icon {
+            border-width: 10px 0 10px 16px;
+            border-color: transparent transparent transparent #ffffff;
+            margin-left: 3px;
+        }
+
+        .pause-icon {
+            width: 16px;
+            height: 20px;
+            position: relative;
+        }
+
+        .pause-icon::before,
+        .pause-icon::after {
+            content: '';
+            position: absolute;
+            width: 5px;
+            height: 20px;
+            background: #ffffff;
+        }
+
+        .pause-icon::before {
+            left: 0;
+        }
+
+        .pause-icon::after {
+            right: 0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .song-title {
+                font-size: 1.2rem;
+            }
+
+            .artist-name {
+                font-size: 0.9rem;
+            }
+
+            .play-pause-btn {
+                width: 50px;
+                height: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="record-player-wrapper">
+            <img src="giphy.gif" alt="Vintage Record Player" class="record-player" id="recordImage">
+            <div class="vinyl-overlay spinning"></div>
+        </div>
+
+        <div class="song-info">
+            <div class="song-title">FIREWORK</div>
+            <div class="artist-name">Katy Perry</div>
+        </div>
+
+        <div class="controls">
+            <button class="play-pause-btn" id="playPauseBtn" aria-label="Play or pause music">
+                <div class="pause-icon"></div>
+            </button>
+        </div>
+    </div>
+
+    <audio id="audioPlayer" loop>
+        <source src="katy_perry.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+
+    <script>
+        const audio = document.getElementById('audioPlayer');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const vinylOverlay = document.querySelector('.vinyl-overlay');
+        const recordImage = document.getElementById('recordImage');
+        let isPlaying = false;
+
+        // Handle image upload - user can replace the placeholder
+        recordImage.addEventListener('error', () => {
+            console.log('Image failed to load, using placeholder');
+        });
+
+        // Auto-play on page load with user interaction fallback
+        window.addEventListener('load', () => {
+            // Try to auto-play
+            const playPromise = audio.play();
+            
+            if (playPromise !== undefined) {
+                playPromise.then(() => {
+                    isPlaying = true;
+                    vinylOverlay.classList.add('spinning');
+                    playPauseBtn.innerHTML = '<div class="pause-icon"></div>';
+                }).catch(error => {
+                    // Auto-play was prevented by browser
+                    console.log('Auto-play prevented. Click play button to start.');
+                    isPlaying = false;
+                    vinylOverlay.classList.remove('spinning');
+                    playPauseBtn.innerHTML = '<div class="play-icon"></div>';
+                });
+            }
+        });
+
+        playPauseBtn.addEventListener('click', () => {
+            if (isPlaying) {
+                audio.pause();
+                vinylOverlay.classList.remove('spinning');
+                playPauseBtn.innerHTML = '<div class="play-icon"></div>';
+                isPlaying = false;
+            } else {
+                audio.play().then(() => {
+                    vinylOverlay.classList.add('spinning');
+                    playPauseBtn.innerHTML = '<div class="pause-icon"></div>';
+                    isPlaying = true;
+                }).catch(error => {
+                    console.error('Playback failed:', error);
+                });
+            }
+        });
+
+        // Handle audio end (though it's looped)
+        audio.addEventListener('ended', () => {
+            isPlaying = false;
+            vinylOverlay.classList.remove('spinning');
+            playPauseBtn.innerHTML = '<div class="play-icon"></div>';
+        });
+
+        // Sync animation with audio state
+        audio.addEventListener('play', () => {
+            isPlaying = true;
+            vinylOverlay.classList.add('spinning');
+        });
+
+        audio.addEventListener('pause', () => {
+            isPlaying = false;
+            vinylOverlay.classList.remove('spinning');
+        });
+    </script>
+</body>
+</html>
